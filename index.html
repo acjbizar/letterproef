@@ -6,7 +6,7 @@
 <title>Letterproef — Alexander Christiaan Jacob</title>
 <meta name="description" content="Interactieve vergelijking van de lettertypen en lettersystemen van Alexander Christiaan Jacob.">
 <style>
-:root{color-scheme:light;--bg:#f4f3ef;--paper:#fff;--ink:#171717;--muted:#626262;--line:#d5d4ce;--accent:#174bdb;--sample-size:64px;--leading:1.25;--tracking:0em;--cols:2;--sample-bg:#fff;--sample-ink:#111}
+:root{color-scheme:light;--bg:#f4f3ef;--paper:#fff;--ink:#171717;--muted:#626262;--line:#d5d4ce;--accent:#174bdb;--sample-size:48px;--leading:1.25;--tracking:0em;--cols:2;--sample-bg:#fff;--sample-ink:#111}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
 body.dark{color-scheme:dark;--bg:#171717;--paper:#222;--ink:#f3f3f3;--muted:#aaa;--line:#444;--accent:#a9bcff;--sample-bg:#191919;--sample-ink:#f5f5f5}
 a{color:inherit;text-underline-offset:.2em}button,input,textarea,select{font:inherit;color:inherit}button,select{cursor:pointer}
@@ -47,7 +47,7 @@ footer{padding-top:24px;padding-bottom:36px;color:var(--muted);font-size:12px}
 .sample-ink{position:relative;top:var(--baseline-offset,0px)}
 .sample-editor:not(.plain){padding-top:calc(24px + var(--baseline-offset,0px))}
 .sample.guides,.sample-editor.guides{background-size:100% calc(var(--effective-size,var(--sample-size))*var(--leading));background-image:linear-gradient(to bottom,transparent calc(100% - 1px),#8884 calc(100% - 1px));background-repeat:repeat-y}
-.dev-panel{border-top:1px solid var(--line);padding:14px 16px;display:grid;gap:12px;font-size:12px}
+.dev-panel{border-top:1px solid var(--line);font-size:12px}.dev-panel>summary{padding:10px 16px;cursor:pointer;font-weight:600}.dev-panel>summary:hover{color:var(--accent)}.dev-content{padding:4px 16px 14px;display:grid;gap:12px}.dev-panel:not([open])>.dev-content{display:none}#grid{align-items:start}
 .dev-panel[hidden]{display:none}
 .dev-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
 .dev-controls label{display:flex;flex-direction:column;gap:3px}
@@ -72,7 +72,7 @@ footer{padding-top:24px;padding-bottom:36px;color:var(--muted);font-size:12px}
 <section class="controls" aria-label="Letterproef instellen">
 <div><label for="copy"><strong>Proeftekst voor alle blokken</strong></label><textarea id="copy" spellcheck="false" maxlength="4000">OHamburgefonstiv</textarea><div class="presets" id="presets"><button data-preset="OHamburgefonstiv">OHamburgefonstiv</button><button data-preset="ABCDEFGHIJKLMNOPQRSTUVWXYZ&#10;abcdefghijklmnopqrstuvwxyz&#10;0123456789">Alfabet</button><button data-preset="Pa’s wijze lynx bezag vroom het fikse aquaduct.">Pangram</button><button data-preset="fi fl ff ffi ij sch st sh">Ligaturen</button><button data-preset="♥❤🧡💛💚💙💜🖤🤍🤎🩷🩵🩶">Harten</button></div></div>
 <div class="settings">
-<label for="size">Corps <output id="sizeVal">64 px</output><input id="size" type="range" min="12" max="160" value="64"></label>
+<label for="size">Corps <output id="sizeVal">48 px</output><input id="size" type="range" min="12" max="160" value="48"></label>
 <label for="leading">Interlinie <output id="leadingVal">1,25</output><input id="leading" type="range" min=".8" max="2.5" step=".05" value="1.25"></label>
 <label for="tracking">Spatiëring <output id="trackingVal">0 em</output><input id="tracking" type="range" min="-.12" max=".3" step=".01" value="0"></label>
 <label for="cols">Kolommen<select id="cols"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
@@ -166,7 +166,7 @@ function applyCorrection(f,s){
  s.card.style.setProperty("--baseline-offset",(-base*s.shift/100)+"px");
 }
 function makeDev(f,s){
- const panel=el("section","dev-panel");panel.setAttribute("aria-label","Fontdiagnostiek voor "+f.name);
+ const panel=el("details","dev-panel");panel.setAttribute("aria-label","Fontdiagnostiek voor "+f.name);const summary=el("summary",null,"Ontwikkeltools");const content=el("div","dev-content");panel.append(summary,content);panel.addEventListener("toggle",()=>{if(panel.open)renderDev(f,s)});
  const controls=el("div","dev-controls");
  function range(labelText,min,max,step,value,callback){
   const label=el("label");const display=el("output");const input=el("input");
@@ -187,7 +187,7 @@ function makeDev(f,s){
  const thead=el("thead"),tr=el("tr");for(const v of ["Metric","per 1.000 em","effectief px"]){const th=el("th",null,v);th.scope="col";tr.append(th)}thead.append(tr);table.append(thead);
  const body=el("tbody");table.append(body);
  const note=el("p","dev-note");const source=el("p","dev-note");
- panel.append(controls,canvas,legend,table,note,source);
+ content.append(controls,canvas,legend,table,note,source);
  return {panel,scale:scale.input,shift:shift.input,scaleOut:scale.display,shiftOut:shift.display,effective,canvas,legend,table,body,note,source};
 }
 function drawDiagram(f,s,m){
@@ -227,7 +227,7 @@ function renderDev(f,s){
  d.scaleOut.textContent=s.scale+"%";d.shiftOut.textContent=(s.shift>0?"+":"")+s.shift+"% em";
  const fmt=n=>Number.isFinite(n)?Number(n.toFixed(2)).toLocaleString("nl-NL"):"—";
  d.effective.textContent="Effectief corps: "+fmt(s.effective)+" px · normalisatiefactor "+fmt(s.norm*100)+"% · verschuiving "+fmt(Number($("size").value)*s.shift/100)+" px";
- if(d.panel.hidden)return;
+ if(d.panel.hidden||!d.panel.open)return;
  const m=metricsFor(f,s);
  d.body.replaceChildren();
  function metric(label,value){const row=el("tr");const th=el("th",null,label);th.scope="row";row.append(th,el("td",null,fmt(value)),el("td",null,fmt(value===null?null:value*s.effective/1000)));d.body.append(row)}
@@ -244,7 +244,7 @@ function renderDev(f,s){
 function status(s,value,label){s.status=value;s.metrics=null;s.statusNode.dataset.state=value;s.statusNode.textContent=label;render()}
 async function load(f,source,local=false){const s=state.get(f.id);const token=++s.token;status(s,"loading","Laden…");try{const family="Letterproef-"+f.id+"-"+token;const face=new FontFace(family,source);await face.load();if(token!==s.token)return;if(s.face)document.fonts.delete(s.face);document.fonts.add(face);s.face=face;s.family=family;s.local=local;status(s,"loaded",local?"Lokaal bestand":f.tentative?"CDN geladen · naam niet geverifieerd":"Webfont geladen")}catch(e){if(token!==s.token)return;status(s,"error",f.tentative&&!local?"Bron nog niet bevestigd":"Laden mislukt")}}
 for(const [i,f] of catalog.entries()){const filter=el("input");filter.type="checkbox";filter.checked=true;filter.id="show-"+f.id;const fl=el("label");fl.append(filter,document.createTextNode(" "+f.name));$("filters").append(fl);
-const card=el("article");const head=el("div","card-head");const name=el("h2",null,f.name);const index=el("span","index",String(i+1).padStart(2,"0"));head.append(name,index);const sample=el("div","sample");sample.setAttribute("aria-label","Proef in "+f.name);const foot=el("div","card-foot");const stat=el("span","status",f.system?"Standaard fontstack":f.image?"Originele SVG-tekens":"Nog niet geladen");const link=el("a","note","Bron");link.href=f.repo;link.target="_blank";link.rel="noopener noreferrer";const coverage=el("span","coverage");foot.append(stat);if(f.repo)foot.append(link);const stage=el("div","sample-stage");const editor=el("textarea","sample-editor");editor.hidden=true;editor.spellcheck=false;editor.maxLength=4000;editor.setAttribute("aria-label","Proeftekst voor "+f.name);stage.append(editor,sample);const edit=el("button","edit-text","Bewerk tekst");edit.type="button";const global=el("button","use-global","Globale tekst");global.type="button";global.hidden=true;foot.append(edit,global);const s={card,sample,editor,edit,global,filter,statusNode:stat,coverage,status:f.system?"system":f.image?"image":"loading",token:0,local:false,alt:false,localText:null,editing:false,scale:100,shift:0,metrics:null,norm:1,effective:64};state.set(f.id,s);
+const card=el("article");const head=el("div","card-head");const name=el("h2",null,f.name);const index=el("span","index",String(i+1).padStart(2,"0"));head.append(name,index);const sample=el("div","sample");sample.setAttribute("aria-label","Proef in "+f.name);const foot=el("div","card-foot");const stat=el("span","status",f.system?"Standaard fontstack":f.image?"Originele SVG-tekens":"Nog niet geladen");const link=el("a","note","Bron");link.href=f.repo;link.target="_blank";link.rel="noopener noreferrer";const coverage=el("span","coverage");foot.append(stat);if(f.repo)foot.append(link);const stage=el("div","sample-stage");const editor=el("textarea","sample-editor");editor.hidden=true;editor.spellcheck=false;editor.maxLength=4000;editor.setAttribute("aria-label","Proeftekst voor "+f.name);stage.append(editor,sample);const edit=el("button","edit-text","Bewerk tekst");edit.type="button";const global=el("button","use-global","Globale tekst");global.type="button";global.hidden=true;foot.append(edit,global);const s={card,sample,editor,edit,global,filter,statusNode:stat,coverage,status:f.system?"system":f.image?"image":"loading",token:0,local:false,alt:false,localText:null,editing:false,scale:100,shift:0,metrics:null,norm:1,effective:48};state.set(f.id,s);
 edit.addEventListener("click",()=>startEdit(f,s));global.addEventListener("click",()=>{s.localText=null;editor.value=$("copy").value;render()});sample.addEventListener("click",()=>{if($("mode").value==="text")startEdit(f,s)});sample.addEventListener("keydown",e=>{if($("mode").value==="text"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();startEdit(f,s)}});editor.addEventListener("input",()=>{s.localText=editor.value;global.hidden=false;draw(f,s,s.localText)});editor.addEventListener("blur",()=>{s.editing=false;syncEditor(f,s);draw(f,s,s.localText??$("copy").value)});editor.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();editor.blur();edit.focus()}});
 if(!f.image&&!f.system){const file=el("input");file.type="file";file.accept=".woff2,.woff,.ttf,.otf";const label=el("label",null,"Lokaal font kiezen");label.append(file);foot.append(label);file.addEventListener("change",async()=>{if(file.files[0]){try{await load(f,await file.files[0].arrayBuffer(),true)}catch(e){status(s,"error","Bestand niet leesbaar")}}});if(f.feature){const alt=el("button",null,f.feature);alt.type="button";alt.setAttribute("aria-pressed","false");alt.addEventListener("click",()=>{s.alt=!s.alt;alt.setAttribute("aria-pressed",String(s.alt));render()});foot.append(alt)}}
 foot.append(coverage);s.dev=makeDev(f,s);card.append(head,stage,foot,s.dev.panel);$("grid").append(card);filter.addEventListener("change",render)}
@@ -255,10 +255,10 @@ $("presets").addEventListener("click",e=>{const b=e.target.closest("[data-preset
 function showAll(checked){for(const s of state.values())s.filter.checked=checked;render()}
 $("all").onclick=()=>showAll(true);$("none").onclick=()=>showAll(false);
 $("theme").onclick=()=>{const dark=document.body.classList.toggle("dark");$("theme").textContent=dark?"Licht":"Donker";$("theme").setAttribute("aria-pressed",String(dark));render()};
-$("reset").onclick=()=>{for(const [id,value] of Object.entries({copy:defaultText,size:64,leading:1.25,tracking:0,cols:2,align:"left",power:2,mode:"text",normalize:"none"}))$(id).value=value;$("liga").checked=true;$("guides").checked=false;$("debug").checked=true;for(const s of state.values()){s.scale=100;s.shift=0;s.dev.scale.value="100";s.dev.shift.value="0"}resetLocalTexts();showAll(true)};
+$("reset").onclick=()=>{for(const [id,value] of Object.entries({copy:defaultText,size:48,leading:1.25,tracking:0,cols:2,align:"left",power:2,mode:"text",normalize:"none"}))$(id).value=value;$("liga").checked=true;$("guides").checked=false;$("debug").checked=true;for(const s of state.values()){s.scale=100;s.shift=0;s.dev.scale.value="100";s.dev.shift.value="0";s.dev.panel.open=false}resetLocalTexts();showAll(true)};
 
 $("export").onclick=()=>{
- const data={version:1,baseSize:Number($("size").value),normalize:$("normalize").value,fonts:catalog.map(f=>{const s=state.get(f.id);applyCorrection(f,s);return {id:f.id,scalePercent:s.scale,baselineShiftPercent:s.shift,normalizationFactor:s.norm,effectiveSizePx:s.effective,measurements:s.metrics?.glyphs??null}})};
+ const data={version:1,baseSize:Number($("size").value),normalize:$("normalize").value,fonts:catalog.map(f=>{const s=state.get(f.id);applyCorrection(f,s);return {id:f.id,scalePercent:s.scale,baselineShiftPercent:s.shift,normalizationFactor:s.norm,effectiveSizePx:s.effective,measurements:metricsFor(f,s)?.glyphs??null}})};
  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+"\n"],{type:"application/json"}));
  const a=el("a");a.href=url;a.download="letterproef-correcties.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
