@@ -98,7 +98,7 @@ const catalog=[
 {id:"system",name:"System UI",system:true},
 {id:"defont",name:"deFont",file:"defont",repo:"https://github.com/deidee/defont",ranges:[[32,41],[43,125],[167,167],[169,169],[177,177],[198,198],[228,228],[230,230],[235,235],[239,239],[246,247],[252,252],[305,305],[338,339],[932,932],[960,960],[1025,1026],[1040,1071],[1470,1470],[1488,1514],[1523,1524],[1548,1548],[1567,1567],[1575,1583],[1585,1586],[1593,1593],[1600,1600],[1604,1608],[1610,1610],[8217,8217],[8229,8230],[8251,8252],[8383,8383],[8592,8597],[8718,8718],[8723,8724],[8756,8759],[8962,8962],[9167,9167],[9766,9766],[9768,9769],[9776,9783],[9825,9825],[9829,9829],[9856,9861],[9993,9993],[10013,10013]]},
 {id:"x5",name:"×5",repo:"https://github.com/acjbizar/x5",image:true},
-{id:"periodic",name:"Periodic Type",file:"periodictype",repo:"https://detype.nl/",tentative:true},
+{id:"periodic",name:"Periodic Type",file:"periodictype",repo:"https://gitlab.com/acj/periodicsystem",color:true},
 {id:"mmxx",name:"mmxx",file:"mmxx",repo:"https://github.com/acjbizar/mmxx",ranges:[[32,32],[35,36],[46,46],[48,57],[65,90],[97,122],[9608,9608],[9632,9632],[9829,9829],[127799,127799]],feature:"salt"},
 {id:"unst",name:"unst",file:"unst",repo:"https://detype.nl/",tentative:true},
 {id:"distribution",name:"Distribution",file:"distribution",repo:"https://github.com/acjbizar/distribution",ranges:[[32,34],[39,39],[46,46],[48,57],[63,63],[65,69],[71,80],[82,88],[90,90],[97,105],[107,107],[109,114],[116,122],[928,928],[960,960],[8221,8222]]},
@@ -111,7 +111,7 @@ const $=id=>document.getElementById(id);
 const state=new Map();
 const metricContext=document.createElement("canvas").getContext("2d");
 const glyphProbes=["H","x","h","p","O","g"];
-const designMetrics={defont:"Nieuw generator-doel: H 700, x 500; ascender 800, descender −200. De CDN kan nog de oude build bevatten.",mmxx:"Generator: 1.000 UPM, ascent 1.000, descent 0.",distribution:"Generator: 1.000 UPM, ascent 750, descent −250.",primitives:"Generator: 1.000 UPM, ascent 700, descent −300.",ligatureluurs:"Nieuw generator-doel: 1.000 UPM, H 750 en x 500 op basis van de werkelijke inktvorm; geldt voor alle gewichten. De CDN kan nog de oude build bevatten."};
+const designMetrics={periodic:"Generator-doel: 1.000 UPM, H 700, x 500; ascender 800, descender −200. Zichtbare COLR-laag inclusief rand: H circa 708, x circa 508.",defont:"Nieuw generator-doel: H 700, x 500; ascender 800, descender −200. De CDN kan nog de oude build bevatten.",mmxx:"Generator: 1.000 UPM, ascent 1.000, descent 0.",distribution:"Nieuw generator-doel: H circa 1.000, x circa 500 (nominaal); ascent minimaal 1.500, descent maximaal −500.",primitives:"Generator: 1.000 UPM, ascent 700, descent −300.",ligatureluurs:"Nieuw generator-doel: 1.000 UPM, H 750 en x 500 op basis van de werkelijke inktvorm; geldt voor alle gewichten. De CDN kan nog de oude build bevatten."};
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 function hex(c){return c.codePointAt(0).toString(16).padStart(4,"0")}
 function supported(f,c){if(c==="\n"||c==="\t")return true;if(f.image)return x5Set.has(hex(c));if(!f.ranges||state.get(f.id)?.local)return true;const n=c.codePointAt(0);return f.ranges.some(([a,b])=>n>=a&&n<=b)}
@@ -132,6 +132,24 @@ function resetLocalTexts(){for(const s of state.values()){s.localText=null;s.edi
 
 function fontStack(f,s){return f.system?systemStack:'"'+s.family+'"'}
 function canMeasure(f,s){return !!metricContext&&!f.image&&(f.system||s.status==="loaded")}
+function rasterGlyphBounds(f,s,c){
+ const px=512,baseline=768;
+ const canvas=document.createElement("canvas");
+ canvas.width=1024;canvas.height=1200;
+ const ctx=canvas.getContext("2d",{willReadFrequently:true});
+ if(!ctx)return null;
+ ctx.font="400 "+px+"px "+fontStack(f,s);ctx.textBaseline="alphabetic";
+ ctx.fillStyle="#000";ctx.fillText(c,128,baseline);
+ const {data}=ctx.getImageData(0,0,canvas.width,canvas.height);
+ let top=canvas.height,bottom=-1;
+ for(let y=0;y<canvas.height;y++){
+  for(let x=0;x<canvas.width;x++){
+   if(data[(y*canvas.width+x)*4+3]>16){top=Math.min(top,y);bottom=y;break}
+  }
+ }
+ if(bottom<top||top===0||bottom===canvas.height-1)return null;
+ return {ascent:(baseline-top)*1000/px,descent:(bottom+1-baseline)*1000/px,height:(bottom+1-top)*1000/px};
+}
 function metricsFor(f,s){
  if(!canMeasure(f,s))return null;
  if(s.metrics)return s.metrics;
@@ -143,6 +161,11 @@ function metricsFor(f,s){
   const m=ctx.measureText(c);
   const ascent=m.actualBoundingBoxAscent,descent=m.actualBoundingBoxDescent;
   glyphs[c]=Number.isFinite(ascent)&&Number.isFinite(descent)?{ascent,descent,height:ascent+descent,advance:m.width}:null;
+  // COLRv0 base glyphs can be empty even when color layers are visible.
+  if(f.color||!glyphs[c]||glyphs[c].height<=0){
+   const raster=rasterGlyphBounds(f,s,c);
+   if(raster)glyphs[c]={...raster,advance:m.width,raster:true};
+  }
  }
  const m=ctx.measureText("H");
  s.metrics={glyphs,ascent:Number.isFinite(m.fontBoundingBoxAscent)?m.fontBoundingBoxAscent:null,descent:Number.isFinite(m.fontBoundingBoxDescent)?m.fontBoundingBoxDescent:null};
@@ -238,15 +261,36 @@ function renderDev(f,s){
  d.table.hidden=!m&&!f.image;d.canvas.hidden=!m&&!f.image;d.legend.hidden=d.canvas.hidden;
  if(!d.canvas.hidden)drawDiagram(f,s,m);
  d.note.textContent=[f.image?"×5: SVG-box, geen OpenType-metrics.":m?"Canvas-meetwaarden genormaliseerd naar 1.000 per em, niet uit de fonttabellen. Negatieve waarden liggen onder de basislijn; inkthoogte kan afwijken van nominale x- of kapitaalhoogte. Diagram gebruikt standaard glyphvormen; alternatieven, ligaturen en COLR-lagen kunnen afwijkende bounds hebben.": "Geen meting beschikbaar zolang het font niet geladen is.",m&&!f.system&&(!f.ranges||s.local)?"Tekendekking niet geverifieerd; browserfallback kan de meting beïnvloeden.":"",s.normWarning].filter(Boolean).join(" ");
- d.source.textContent=designMetrics[f.id]||"";
+ d.source.textContent=[designMetrics[f.id],s.sourceInfo,Object.values(m?.glyphs??{}).some(g=>g?.raster)?"Inktmetingen via gerasterde pixels (512 px, inclusief kleurlagen); kleine afrondingsverschillen zijn mogelijk.":""].filter(Boolean).join(" ");
 }
 
 function status(s,value,label){s.status=value;s.metrics=null;s.statusNode.dataset.state=value;s.statusNode.textContent=label;render()}
-async function load(f,source,local=false){const s=state.get(f.id);const token=++s.token;status(s,"loading","Laden…");try{const family="Letterproef-"+f.id+"-"+token;const face=new FontFace(family,source);await face.load();if(token!==s.token)return;if(s.face)document.fonts.delete(s.face);document.fonts.add(face);s.face=face;s.family=family;s.local=local;status(s,"loaded",local?"Lokaal bestand":f.tentative?"CDN geladen · naam niet geverifieerd":"Webfont geladen")}catch(e){if(token!==s.token)return;status(s,"error",f.tentative&&!local?"Bron nog niet bevestigd":"Laden mislukt")}}
+async function load(f,source,local=false){const s=state.get(f.id);const token=++s.token;status(s,"loading","Laden…");try{const family="Letterproef-"+f.id+"-"+token;const face=new FontFace(family,source);await face.load();if(token!==s.token)return;if(s.face)document.fonts.delete(s.face);document.fonts.add(face);s.face=face;s.family=family;s.local=local;status(s,"loaded",local?"Lokaal bestand":f.tentative?"CDN geladen · naam niet geverifieerd":"Webfont geladen");return true}catch(e){if(token!==s.token)return false;status(s,"error",f.tentative&&!local?"Bron nog niet bevestigd":"Laden mislukt");return false}}
+async function reloadCdn(f,s,button){
+ button.disabled=true;
+ try{
+  for(const ext of ["woff2","woff","ttf"]){
+   const url=cdn+f.file+"."+ext+"?letterproef="+Date.now();
+   try{
+    const response=await fetch(url,{cache:"no-store"});
+    if(!response.ok)continue;
+    const bytes=await response.arrayBuffer();
+    let hash="";
+    if(globalThis.crypto?.subtle){
+     hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),v=>v.toString(16).padStart(2,"0")).join("");
+    }
+    s.sourceInfo=url+" · "+bytes.byteLength+" bytes"+(hash?" · SHA-256 "+hash:"");
+    if(await load(f,bytes,false))return;
+   }catch(e){/* Try the next supported font format. */}
+  }
+  s.sourceInfo="CDN-herlaadpoging mislukt; controleer netwerk/CORS.";
+  render();
+ }finally{button.disabled=false}
+}
 for(const [i,f] of catalog.entries()){const filter=el("input");filter.type="checkbox";filter.checked=true;filter.id="show-"+f.id;const fl=el("label");fl.append(filter,document.createTextNode(" "+f.name));$("filters").append(fl);
 const card=el("article");const head=el("div","card-head");const name=el("h2",null,f.name);const index=el("span","index",String(i+1).padStart(2,"0"));head.append(name,index);const sample=el("div","sample");sample.setAttribute("aria-label","Proef in "+f.name);const foot=el("div","card-foot");const stat=el("span","status",f.system?"Standaard fontstack":f.image?"Originele SVG-tekens":"Nog niet geladen");const link=el("a","note","Bron");link.href=f.repo;link.target="_blank";link.rel="noopener noreferrer";const coverage=el("span","coverage");foot.append(stat);if(f.repo)foot.append(link);const stage=el("div","sample-stage");const editor=el("textarea","sample-editor");editor.hidden=true;editor.spellcheck=false;editor.maxLength=4000;editor.setAttribute("aria-label","Proeftekst voor "+f.name);stage.append(editor,sample);const edit=el("button","edit-text","Bewerk tekst");edit.type="button";const global=el("button","use-global","Globale tekst");global.type="button";global.hidden=true;foot.append(edit,global);const s={card,sample,editor,edit,global,filter,statusNode:stat,coverage,status:f.system?"system":f.image?"image":"loading",token:0,local:false,alt:false,localText:null,editing:false,scale:100,shift:0,metrics:null,norm:1,effective:48};state.set(f.id,s);
 edit.addEventListener("click",()=>startEdit(f,s));global.addEventListener("click",()=>{s.localText=null;editor.value=$("copy").value;render()});sample.addEventListener("click",()=>{if($("mode").value==="text")startEdit(f,s)});sample.addEventListener("keydown",e=>{if($("mode").value==="text"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();startEdit(f,s)}});editor.addEventListener("input",()=>{s.localText=editor.value;global.hidden=false;draw(f,s,s.localText)});editor.addEventListener("blur",()=>{s.editing=false;syncEditor(f,s);draw(f,s,s.localText??$("copy").value)});editor.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();editor.blur();edit.focus()}});
-if(!f.image&&!f.system){const file=el("input");file.type="file";file.accept=".woff2,.woff,.ttf,.otf";const label=el("label",null,"Lokaal font kiezen");label.append(file);foot.append(label);file.addEventListener("change",async()=>{if(file.files[0]){try{await load(f,await file.files[0].arrayBuffer(),true)}catch(e){status(s,"error","Bestand niet leesbaar")}}});if(f.feature){const alt=el("button",null,f.feature);alt.type="button";alt.setAttribute("aria-pressed","false");alt.addEventListener("click",()=>{s.alt=!s.alt;alt.setAttribute("aria-pressed",String(s.alt));render()});foot.append(alt)}}
+if(!f.image&&!f.system){const reload=el("button",null,"CDN opnieuw laden");reload.type="button";reload.addEventListener("click",()=>reloadCdn(f,s,reload));foot.append(reload);const file=el("input");file.type="file";file.accept=".woff2,.woff,.ttf,.otf";const label=el("label",null,"Lokaal font kiezen");label.append(file);foot.append(label);file.addEventListener("change",async()=>{if(file.files[0]){try{s.sourceInfo="Lokaal: "+file.files[0].name+" · "+file.files[0].size+" bytes";await load(f,await file.files[0].arrayBuffer(),true)}catch(e){status(s,"error","Bestand niet leesbaar")}}});if(f.feature){const alt=el("button",null,f.feature);alt.type="button";alt.setAttribute("aria-pressed","false");alt.addEventListener("click",()=>{s.alt=!s.alt;alt.setAttribute("aria-pressed",String(s.alt));render()});foot.append(alt)}}
 foot.append(coverage);s.dev=makeDev(f,s);card.append(head,stage,foot,s.dev.panel);$("grid").append(card);filter.addEventListener("change",render)}
 for(const f of catalog){if(!f.image&&!f.system){const source=["woff2","woff","ttf"].map((ext)=>'url("'+cdn+f.file+'.'+ext+'") format("'+(ext==="ttf"?"truetype":ext)+'")').join(",");load(f,source)}}
 $("copy").addEventListener("input",()=>{resetLocalTexts();render()});
@@ -258,7 +302,7 @@ $("theme").onclick=()=>{const dark=document.body.classList.toggle("dark");$("the
 $("reset").onclick=()=>{for(const [id,value] of Object.entries({copy:defaultText,size:48,leading:1.25,tracking:0,cols:2,align:"left",power:2,mode:"text",normalize:"none"}))$(id).value=value;$("liga").checked=true;$("guides").checked=false;$("debug").checked=true;for(const s of state.values()){s.scale=100;s.shift=0;s.dev.scale.value="100";s.dev.shift.value="0";s.dev.panel.open=false}resetLocalTexts();showAll(true)};
 
 $("export").onclick=()=>{
- const data={version:1,baseSize:Number($("size").value),normalize:$("normalize").value,fonts:catalog.map(f=>{const s=state.get(f.id);applyCorrection(f,s);return {id:f.id,scalePercent:s.scale,baselineShiftPercent:s.shift,normalizationFactor:s.norm,effectiveSizePx:s.effective,measurements:metricsFor(f,s)?.glyphs??null}})};
+ const data={version:1,baseSize:Number($("size").value),normalize:$("normalize").value,fonts:catalog.map(f=>{const s=state.get(f.id);applyCorrection(f,s);return {id:f.id,scalePercent:s.scale,baselineShiftPercent:s.shift,normalizationFactor:s.norm,effectiveSizePx:s.effective,source:s.sourceInfo??null,measurements:metricsFor(f,s)?.glyphs??null}})};
  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+"\n"],{type:"application/json"}));
  const a=el("a");a.href=url;a.download="letterproef-correcties.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
