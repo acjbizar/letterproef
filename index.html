@@ -40,6 +40,30 @@ h2{font-size:17px;font-weight:650;letter-spacing:-.02em;margin:0}.index,.status,
 footer{padding-top:24px;padding-bottom:36px;color:var(--muted);font-size:12px}
 @media(max-width:780px){.controls{grid-template-columns:1fr}#grid{grid-template-columns:1fr}header{align-items:start;flex-wrap:wrap}}
 @media print{header{padding-top:0}.controls,.toolbar,fieldset,footer,.card-foot,header button{display:none}article{break-inside:avoid}#grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Developer tools: corrections are previews only, not modifications to font files. */
+.sample,.sample-editor:not(.plain){font-size:var(--effective-size,var(--sample-size))}
+.sample.glyphs{font-size:min(var(--effective-size,var(--sample-size)),44px)}
+.sample-ink{position:relative;top:var(--baseline-offset,0px)}
+.sample-editor:not(.plain){padding-top:calc(24px + var(--baseline-offset,0px))}
+.sample.guides,.sample-editor.guides{background-size:100% calc(var(--effective-size,var(--sample-size))*var(--leading));background-image:linear-gradient(to bottom,transparent calc(100% - 1px),#8884 calc(100% - 1px));background-repeat:repeat-y}
+.dev-panel{border-top:1px solid var(--line);padding:14px 16px;display:grid;gap:12px;font-size:12px}
+.dev-panel[hidden]{display:none}
+.dev-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+.dev-controls label{display:flex;flex-direction:column;gap:3px}
+.dev-controls input{width:100%;min-width:0;accent-color:var(--accent)}
+.dev-controls button{align-self:end}
+.dev-controls .full{grid-column:1/-1}
+.metrics-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.metrics-table caption{text-align:left;font-weight:650;padding-bottom:5px}
+.metrics-table th,.metrics-table td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}
+.metrics-table th:first-child,.metrics-table td:first-child{text-align:left}
+.metrics-table thead th{color:var(--muted);font-weight:500}
+.metric-diagram{display:block;width:100%;max-width:560px;height:auto;aspect-ratio:360/210;border:1px solid var(--line);background:var(--sample-bg)}
+.dev-note{margin:0;color:var(--muted)}
+.dev-panel .legend{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--muted)}
+.dev-panel .legend span::before{content:"";display:inline-block;width:11px;height:2px;vertical-align:middle;background:var(--guide-color);margin-right:5px}
+@media print{.dev-controls{display:none}}
 </style>
 </head>
 <body>
@@ -56,13 +80,15 @@ footer{padding-top:24px;padding-bottom:36px;color:var(--muted);font-size:12px}
 <label for="power">×5-exponent<select id="power"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></label>
 <label><span>Ligaturen</span><input id="liga" type="checkbox" checked></label>
 <label><span>Regelraster</span><input id="guides" type="checkbox"></label>
+<label><span>Ontwikkelmodus</span><input id="debug" type="checkbox" checked></label>
+<label for="normalize">Normaliseren<select id="normalize"><option value="none">Geen</option><option value="cap">H-hoogte (System UI)</option><option value="x">x-hoogte (System UI)</option></select></label>
 </div></section>
-<div class="toolbar"><div class="options" style="margin:0"><label for="mode">Weergave</label><select id="mode"><option value="text">Proeftekst</option><option value="glyphs">Tekenset</option></select><button id="reset">Herstellen</button></div><span class="note" id="summary" role="status"></span></div>
+<div class="toolbar"><div class="options" style="margin:0"><label for="mode">Weergave</label><select id="mode"><option value="text">Proeftekst</option><option value="glyphs">Tekenset</option></select><button id="reset">Herstellen</button><button id="export" type="button">Correcties exporteren</button></div><span class="note" id="summary" role="status"></span></div>
 <fieldset><legend>Lettertypen vergelijken</legend><div id="filters"></div><div class="options"><button id="all">Alle</button><button id="none">Geen</button></div></fieldset>
 <div id="grid"></div>
 <noscript>Schakel JavaScript in om de interactieve letterproef te gebruiken.</noscript>
 </main>
-<footer>Letterontwerpen: Alexander Christiaan Jacob. <a href="https://detype.nl/">detype.nl</a> · Niet-beschikbare letterbestanden worden niet stilzwijgend vervangen. Gestippelde vakjes betekenen dat een teken niet in de bekende tekenset zit. Het regelraster is een interlinieraster, geen gemeten fontbaseline. Klik in een proefblok om de tekst van dat blok te wijzigen. De centrale proeftekst vervangt alle individuele teksten. Lokaal gekozen bestanden blijven in deze browser.</footer>
+<footer>Letterontwerpen: Alexander Christiaan Jacob. <a href="https://detype.nl/">detype.nl</a> · Niet-beschikbare letterbestanden worden niet stilzwijgend vervangen. Gestippelde vakjes betekenen dat een teken niet in de bekende tekenset zit. Het regelraster is een interlinieraster; de ontwikkelmodus toont een afzonderlijk gemeten glyphdiagram. Correcties zijn alleen previews en veranderen geen fontbestanden. Klik in een proefblok om de tekst van dat blok te wijzigen. De centrale proeftekst vervangt alle individuele teksten. Lokaal gekozen bestanden blijven in deze browser.</footer>
 <script>
 "use strict";
 const cdn="https://hetcdn.nl/fonts/";
@@ -83,6 +109,9 @@ const catalog=[
 const x5Set=new Set("0020 0021 0022 0023 0024 0025 0027 0028 0029 002b 002c 002d 002e 002f 0030 0031 0032 0033 0034 0035 0036 0037 0038 0039 003a 003b 003c 003d 003e 003f 0040 0041 0042 0043 0044 0045 0046 0047 0048 0049 004a 004b 004c 004d 004e 004f 0050 0051 0052 0053 0054 0055 0056 0057 0058 0059 005a 005b 005c 005d 005e 005f 007b 007c 007d 007e 00b0 00b1 00b7 00f7 130d1 2021 2026 20bf 221e 2234 2235 22ee 2302 23cf 23f8 23fb 24a3 25a0 25a1 25ac 25ad 25ae 25af 25b2 25b3 25b4 25b6 25b7 25bc 25bd 25c0 25c1 25c6 25c7 25e2 25e3 25e4 25e5 25eb 25f0 25f1 25f2 25f3 25fb 2609 2630 2631 2632 2633 2634 2635 2636 2637 2661 2665 271d".split(" "));
 const $=id=>document.getElementById(id);
 const state=new Map();
+const metricContext=document.createElement("canvas").getContext("2d");
+const glyphProbes=["H","x","h","p","O","g"];
+const designMetrics={defont:"Nieuw generator-doel: H 700, x 500; ascender 800, descender −200. De CDN kan nog de oude build bevatten.",mmxx:"Generator: 1.000 UPM, ascent 1.000, descent 0.",distribution:"Generator: 1.000 UPM, ascent 750, descent −250.",primitives:"Generator: 1.000 UPM, ascent 700, descent −300.",ligatureluurs:"Generator: 1.000 UPM, nominale H 740, x 440."};
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 function hex(c){return c.codePointAt(0).toString(16).padStart(4,"0")}
 function supported(f,c){if(c==="\n"||c==="\t")return true;if(f.image)return x5Set.has(hex(c));if(!f.ranges||state.get(f.id)?.local)return true;const n=c.codePointAt(0);return f.ranges.some(([a,b])=>n>=a&&n<=b)}
@@ -92,29 +121,147 @@ function draw(f,s,text){const out=s.sample;out.replaceChildren();out.className="
 if(!f.image&&!f.system&&s.status!=="loaded"){out.classList.add("waiting");out.textContent=s.status==="loading"?"Letterbestand laden…":"Geen bruikbaar letterbestand geladen. Kies hieronder een lokaal fontbestand.";s.coverage.textContent="";return}
 out.style.fontFamily=f.system?systemStack:f.image?"system-ui":'"'+s.family+'"';
 if($("mode").value==="glyphs"){out.classList.add("glyphs");let chars=f.image?[...x5Set].map(h=>String.fromCodePoint(parseInt(h,16))):f.ranges&&!s.local?f.ranges.flatMap(([a,b])=>Array.from({length:b-a+1},(_,i)=>String.fromCodePoint(a+i))):[...new Set(f.sample||"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789")];for(const c of chars){const cell=el("div","glyph");cell.append(f.image?x5Glyph(c):document.createTextNode(c),el("small",null,"U+"+hex(c).toUpperCase()));out.append(cell)}s.coverage.textContent=chars.length+" tekens"+(!f.image&&(!f.ranges||s.local)?" (proefset)":"");return}
-let chunk="",absent=new Set();const flush=()=>{if(chunk){out.append(document.createTextNode(chunk));chunk=""}};
-for(const c of text){if(!supported(f,c)){flush();out.append(missing(c));absent.add(c)}else if(f.image){flush();out.append(x5Glyph(c))}else chunk+=c}flush();
+const ink=el("span","sample-ink");out.append(ink);let chunk="",absent=new Set();const flush=()=>{if(chunk){ink.append(document.createTextNode(chunk));chunk=""}};
+for(const c of text){if(!supported(f,c)){flush();ink.append(missing(c));absent.add(c)}else if(f.image){flush();ink.append(x5Glyph(c))}else chunk+=c}flush();
 s.coverage.textContent=f.system?"Systeemletter · verschilt per platform":absent.size?absent.size+" ontbrekende tekens volgens de tekenset":(!f.image&&(!f.ranges||s.local)?"Tekendekking niet gecontroleerd; browserfallback mogelijk":"Alle ingevoerde tekens in de bekende tekenset");
 }
-function render(){const root=document.documentElement;root.style.setProperty("--sample-size",$("size").value+"px");root.style.setProperty("--leading",$("leading").value);root.style.setProperty("--tracking",$("tracking").value+"em");root.style.setProperty("--cols",$("cols").value);for(const id of ["size","leading","tracking"]){$(id+"Val").textContent=Number($(id).value).toLocaleString("nl-NL")+(id==="size"?" px":id==="tracking"?" em":"")}let count=0;for(const f of catalog){const s=state.get(f.id);s.card.hidden=!s.filter.checked;if(!s.card.hidden){count++;draw(f,s,s.localText??$("copy").value);syncEditor(f,s)}}$("summary").textContent=count+" van "+catalog.length+" lettersystemen · "+[...state.values()].filter(s=>s.status==="loaded").length+" web-/lokale fonts geladen"}
-function syncEditor(f,s){const textMode=$("mode").value==="text";if(!textMode)s.editing=false;const plain=f.image||(!f.system&&s.status!=="loaded");s.edit.hidden=!textMode;s.global.hidden=!textMode||s.localText===null;s.sample.hidden=s.editing&&!plain;s.editor.hidden=!s.editing;s.editor.className="sample-editor"+(plain?" plain":"")+($("guides").checked&&!plain?" guides":"");s.editor.style.fontFamily=plain?"system-ui":f.system?systemStack:'"'+s.family+'"';s.editor.style.textAlign=$("align").value;s.editor.style.fontVariantLigatures=$("liga").checked?"common-ligatures contextual":"none";s.editor.style.fontFeatureSettings=s.alt&&f.feature?'"'+f.feature+'" 1':"normal";if(textMode&&!s.editing){s.sample.tabIndex=0;s.sample.setAttribute("role","button");s.sample.setAttribute("aria-label","Bewerk proeftekst voor "+f.name)}else{s.sample.removeAttribute("tabindex");s.sample.removeAttribute("role");s.sample.setAttribute("aria-label","Proef in "+f.name)}}
+function render(){const root=document.documentElement;root.style.setProperty("--sample-size",$("size").value+"px");root.style.setProperty("--leading",$("leading").value);root.style.setProperty("--tracking",$("tracking").value+"em");root.style.setProperty("--cols",$("cols").value);for(const id of ["size","leading","tracking"]){$(id+"Val").textContent=Number($(id).value).toLocaleString("nl-NL")+(id==="size"?" px":id==="tracking"?" em":"")}let count=0;for(const f of catalog){const s=state.get(f.id);s.card.hidden=!s.filter.checked;if(!s.card.hidden){count++;applyCorrection(f,s);draw(f,s,s.localText??$("copy").value);syncEditor(f,s);renderDev(f,s)}}$("summary").textContent=count+" van "+catalog.length+" lettersystemen · "+[...state.values()].filter(s=>s.status==="loaded").length+" web-/lokale fonts geladen"}
+function syncEditor(f,s){const textMode=$("mode").value==="text";if(!textMode)s.editing=false;const plain=f.image||(!f.system&&s.status!=="loaded")||s.shift!==0;s.edit.hidden=!textMode;s.global.hidden=!textMode||s.localText===null;s.sample.hidden=s.editing&&!plain;s.editor.hidden=!s.editing;s.editor.className="sample-editor"+(plain?" plain":"")+($("guides").checked&&!plain?" guides":"");s.editor.style.fontFamily=plain?"system-ui":f.system?systemStack:'"'+s.family+'"';s.editor.style.textAlign=$("align").value;s.editor.style.fontVariantLigatures=$("liga").checked?"common-ligatures contextual":"none";s.editor.style.fontFeatureSettings=s.alt&&f.feature?'"'+f.feature+'" 1':"normal";if(textMode&&!s.editing){s.sample.tabIndex=0;s.sample.setAttribute("role","button");s.sample.setAttribute("aria-label","Bewerk proeftekst voor "+f.name)}else{s.sample.removeAttribute("tabindex");s.sample.removeAttribute("role");s.sample.setAttribute("aria-label","Proef in "+f.name)}}
 function startEdit(f,s){if($("mode").value!=="text")return;if(s.editing){s.editor.focus();return}s.editing=true;s.editor.value=s.localText??$("copy").value;syncEditor(f,s);s.editor.focus();s.editor.setSelectionRange(s.editor.value.length,s.editor.value.length)}
 function resetLocalTexts(){for(const s of state.values()){s.localText=null;s.editor.value=$("copy").value}}
-function status(s,value,label){s.status=value;s.statusNode.dataset.state=value;s.statusNode.textContent=label;render()}
+
+function fontStack(f,s){return f.system?systemStack:'"'+s.family+'"'}
+function canMeasure(f,s){return !!metricContext&&!f.image&&(f.system||s.status==="loaded")}
+function metricsFor(f,s){
+ if(!canMeasure(f,s))return null;
+ if(s.metrics)return s.metrics;
+ const ctx=metricContext;
+ ctx.font="400 1000px "+fontStack(f,s);ctx.textBaseline="alphabetic";
+ const glyphs={};
+ for(const c of glyphProbes){
+  if(!supported(f,c)){glyphs[c]=null;continue}
+  const m=ctx.measureText(c);
+  const ascent=m.actualBoundingBoxAscent,descent=m.actualBoundingBoxDescent;
+  glyphs[c]=Number.isFinite(ascent)&&Number.isFinite(descent)?{ascent,descent,height:ascent+descent,advance:m.width}:null;
+ }
+ const m=ctx.measureText("H");
+ s.metrics={glyphs,ascent:Number.isFinite(m.fontBoundingBoxAscent)?m.fontBoundingBoxAscent:null,descent:Number.isFinite(m.fontBoundingBoxDescent)?m.fontBoundingBoxDescent:null};
+ return s.metrics;
+}
+function normalizationHeight(m,mode){const g=m?.glyphs[mode==="cap"?"H":"x"];return g&&g.height>0&&g.ascent>0?g.ascent:null}
+function applyCorrection(f,s){
+ const base=Number($("size").value),mode=$("normalize").value;
+ let factor=1;s.normWarning="";
+ if(mode!=="none"&&!f.system){
+  if(f.image)s.normWarning="Geen automatische normalisatie voor SVG.";
+  else{
+   const target=normalizationHeight(metricsFor(catalog[0],state.get("system")),mode);
+   const own=normalizationHeight(metricsFor(f,s),mode);
+   if(target&&own){factor=Math.max(.2,Math.min(5,target/own));if(factor!==target/own)s.normWarning="Normalisatie begrensd tot 20–500%."}
+   else s.normWarning="Normalisatie niet beschikbaar: geen bruikbare glyphmeting.";
+  }
+ }
+ s.norm=factor;s.effective=base*factor*s.scale/100;
+ s.card.style.setProperty("--effective-size",s.effective+"px");
+ s.card.style.setProperty("--baseline-offset",(-base*s.shift/100)+"px");
+}
+function makeDev(f,s){
+ const panel=el("section","dev-panel");panel.setAttribute("aria-label","Fontdiagnostiek voor "+f.name);
+ const controls=el("div","dev-controls");
+ function range(labelText,min,max,step,value,callback){
+  const label=el("label");const display=el("output");const input=el("input");
+  input.type="range";input.min=min;input.max=max;input.step=step;input.value=value;
+  label.append(document.createTextNode(labelText),display,input);controls.append(label);
+  input.addEventListener("input",()=>{callback(Number(input.value));render()});
+  return {input,display};
+ }
+ const scale=range("Schaal",25,250,1,100,v=>s.scale=v);
+ const shift=range("Basislijn (omhoog +)",-50,50,1,0,v=>s.shift=v);
+ const reset=el("button",null,"Correcties wissen");reset.type="button";reset.onclick=()=>{s.scale=100;s.shift=0;scale.input.value=100;shift.input.value=0;render()};
+ controls.append(reset);
+ const effective=el("div","dev-note");effective.className+=" full";controls.append(effective);
+ const canvas=el("canvas","metric-diagram");canvas.width=720;canvas.height=420;canvas.setAttribute("role","img");canvas.setAttribute("aria-label","Diagram met glyphs en gemeten typografische lijnen");
+ const legend=el("div","legend");
+ for(const [label,color] of [["Referentie-em","#888"],["Basislijn","#287dc2"],["H-hoogte","#a459c6"],["x-hoogte","#178b66"],["Fontbegrenzing","#c48132"]]){const n=el("span",null,label);n.style.setProperty("--guide-color",color);legend.append(n)}
+ const table=el("table","metrics-table");const caption=el("caption",null,"Browsermetingen bij standaard glyphvormen");table.append(caption);
+ const thead=el("thead"),tr=el("tr");for(const v of ["Metric","per 1.000 em","effectief px"]){const th=el("th",null,v);th.scope="col";tr.append(th)}thead.append(tr);table.append(thead);
+ const body=el("tbody");table.append(body);
+ const note=el("p","dev-note");const source=el("p","dev-note");
+ panel.append(controls,canvas,legend,table,note,source);
+ return {panel,scale:scale.input,shift:shift.input,scaleOut:scale.display,shiftOut:shift.display,effective,canvas,legend,table,body,note,source};
+}
+function drawDiagram(f,s,m){
+ const canvas=s.dev.canvas,ctx=canvas.getContext("2d");if(!ctx)return;
+ const W=360,H=210;ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,W,H);
+ const ink=getComputedStyle(s.sample).color;
+ const colors={baseline:"#287dc2",cap:"#a459c6",x:"#178b66",bound:"#c48132",ref:"#888"};
+ const base=Number($("size").value),ratio=s.effective/base,shift=s.shift/100;
+ const a=m?.ascent??1000,d=m?.descent??0;
+ const actuals=Object.values(m?.glyphs??{}).filter(Boolean);
+ const maxA=Math.max(0,a,...actuals.map(v=>v.ascent))/1000;
+ const maxD=Math.max(0,d,...actuals.map(v=>v.descent))/1000;
+ const up=Math.max(.8,ratio*maxA+shift),down=Math.max(.2,ratio*maxD-shift);
+ // Diagram fits all lines; the CSS-pixel values are reported in the table.
+ const diagramChars=["H","x","h","p"].filter(c=>m?.glyphs[c]);
+ const advance=diagramChars.reduce((sum,c)=>sum+Math.max(0,m.glyphs[c].advance)/1000,0)+.18*Math.max(0,diagramChars.length-1);
+ const unit=Math.min(100,155/(up+down),245/Math.max(1,advance*ratio));
+ const refY=18+up*unit,baseY=refY-shift*unit,em=ratio*unit;
+ function line(y,color,label,dashed=false){if(!Number.isFinite(y))return;ctx.strokeStyle=color;ctx.lineWidth=1;ctx.setLineDash(dashed?[4,3]:[]);ctx.beginPath();ctx.moveTo(8,y+.5);ctx.lineTo(274,y+.5);ctx.stroke();ctx.setLineDash([]);ctx.font="10px system-ui";ctx.fillStyle=ink;ctx.textBaseline="middle";ctx.fillText(label,280,y)}
+ ctx.strokeStyle=colors.ref;ctx.setLineDash([3,3]);ctx.strokeRect(12,refY-.8*unit,unit,unit);ctx.setLineDash([]);
+ line(refY,colors.ref,"Ref. 0",true);
+ if(m){
+  if(m.ascent!==null)line(baseY-m.ascent*em/1000,colors.bound,"Ascent",true);
+  if(m.descent!==null)line(baseY+m.descent*em/1000,colors.bound,"Descent",true);
+  if(m.glyphs.H?.height>0)line(baseY-m.glyphs.H.ascent*em/1000,colors.cap,"H");
+  if(m.glyphs.x?.height>0)line(baseY-m.glyphs.x.ascent*em/1000,colors.x,"x");
+  line(baseY,colors.baseline,"Basislijn");
+  ctx.font="400 "+em+"px "+fontStack(f,s);ctx.fillStyle=ink;ctx.textBaseline="alphabetic";
+  let x=15;for(const c of diagramChars){ctx.fillText(c,x,baseY);x+=ctx.measureText(c).width+em*.18}
+ }else if(f.image){
+  ctx.strokeStyle=colors.baseline;ctx.strokeRect(12,baseY-em,em,em);line(baseY,colors.baseline,"SVG-onderkant");
+ }
+ ctx.font="10px system-ui";ctx.textBaseline="alphabetic";ctx.fillStyle=ink;ctx.fillText("Gestippeld vierkant = 1em referentie (800/−200)",12,202);
+}
+function renderDev(f,s){
+ const d=s.dev;d.panel.hidden=!$("debug").checked;
+ d.scaleOut.textContent=s.scale+"%";d.shiftOut.textContent=(s.shift>0?"+":"")+s.shift+"% em";
+ const fmt=n=>Number.isFinite(n)?Number(n.toFixed(2)).toLocaleString("nl-NL"):"—";
+ d.effective.textContent="Effectief corps: "+fmt(s.effective)+" px · normalisatiefactor "+fmt(s.norm*100)+"% · verschuiving "+fmt(Number($("size").value)*s.shift/100)+" px";
+ if(d.panel.hidden)return;
+ const m=metricsFor(f,s);
+ d.body.replaceChildren();
+ function metric(label,value){const row=el("tr");const th=el("th",null,label);th.scope="row";row.append(th,el("td",null,fmt(value)),el("td",null,fmt(value===null?null:value*s.effective/1000)));d.body.append(row)}
+ if(m){
+  metric("Font ascent",m.ascent);metric("Font descent (onder 0)",m.descent===null?null:-m.descent);
+  for(const c of glyphProbes){const g=m.glyphs[c];metric(c+" boven basislijn",g?.ascent??null);metric(c+" onder basislijn",g?-g.descent:null);metric(c+" inkthoogte",g?.height??null);metric(c+" advance",g?.advance??null)}
+ }else if(f.image){metric("SVG-box",1000)}
+ d.table.hidden=!m&&!f.image;d.canvas.hidden=!m&&!f.image;d.legend.hidden=d.canvas.hidden;
+ if(!d.canvas.hidden)drawDiagram(f,s,m);
+ d.note.textContent=[f.image?"×5: SVG-box, geen OpenType-metrics.":m?"Canvas-meetwaarden genormaliseerd naar 1.000 per em, niet uit de fonttabellen. Negatieve waarden liggen onder de basislijn; inkthoogte kan afwijken van nominale x- of kapitaalhoogte. Diagram gebruikt standaard glyphvormen; alternatieven, ligaturen en COLR-lagen kunnen afwijkende bounds hebben.": "Geen meting beschikbaar zolang het font niet geladen is.",m&&!f.system&&(!f.ranges||s.local)?"Tekendekking niet geverifieerd; browserfallback kan de meting beïnvloeden.":"",s.normWarning].filter(Boolean).join(" ");
+ d.source.textContent=designMetrics[f.id]||"";
+}
+
+function status(s,value,label){s.status=value;s.metrics=null;s.statusNode.dataset.state=value;s.statusNode.textContent=label;render()}
 async function load(f,source,local=false){const s=state.get(f.id);const token=++s.token;status(s,"loading","Laden…");try{const family="Letterproef-"+f.id+"-"+token;const face=new FontFace(family,source);await face.load();if(token!==s.token)return;if(s.face)document.fonts.delete(s.face);document.fonts.add(face);s.face=face;s.family=family;s.local=local;status(s,"loaded",local?"Lokaal bestand":f.tentative?"CDN geladen · naam niet geverifieerd":"Webfont geladen")}catch(e){if(token!==s.token)return;status(s,"error",f.tentative&&!local?"Bron nog niet bevestigd":"Laden mislukt")}}
 for(const [i,f] of catalog.entries()){const filter=el("input");filter.type="checkbox";filter.checked=true;filter.id="show-"+f.id;const fl=el("label");fl.append(filter,document.createTextNode(" "+f.name));$("filters").append(fl);
-const card=el("article");const head=el("div","card-head");const name=el("h2",null,f.name);const index=el("span","index",String(i+1).padStart(2,"0"));head.append(name,index);const sample=el("div","sample");sample.setAttribute("aria-label","Proef in "+f.name);const foot=el("div","card-foot");const stat=el("span","status",f.system?"Standaard fontstack":f.image?"Originele SVG-tekens":"Nog niet geladen");const link=el("a","note","Bron");link.href=f.repo;link.target="_blank";link.rel="noopener noreferrer";const coverage=el("span","coverage");foot.append(stat);if(f.repo)foot.append(link);const stage=el("div","sample-stage");const editor=el("textarea","sample-editor");editor.hidden=true;editor.spellcheck=false;editor.maxLength=4000;editor.setAttribute("aria-label","Proeftekst voor "+f.name);stage.append(editor,sample);const edit=el("button","edit-text","Bewerk tekst");edit.type="button";const global=el("button","use-global","Globale tekst");global.type="button";global.hidden=true;foot.append(edit,global);const s={card,sample,editor,edit,global,filter,statusNode:stat,coverage,status:f.system?"system":f.image?"image":"loading",token:0,local:false,alt:false,localText:null,editing:false};state.set(f.id,s);
+const card=el("article");const head=el("div","card-head");const name=el("h2",null,f.name);const index=el("span","index",String(i+1).padStart(2,"0"));head.append(name,index);const sample=el("div","sample");sample.setAttribute("aria-label","Proef in "+f.name);const foot=el("div","card-foot");const stat=el("span","status",f.system?"Standaard fontstack":f.image?"Originele SVG-tekens":"Nog niet geladen");const link=el("a","note","Bron");link.href=f.repo;link.target="_blank";link.rel="noopener noreferrer";const coverage=el("span","coverage");foot.append(stat);if(f.repo)foot.append(link);const stage=el("div","sample-stage");const editor=el("textarea","sample-editor");editor.hidden=true;editor.spellcheck=false;editor.maxLength=4000;editor.setAttribute("aria-label","Proeftekst voor "+f.name);stage.append(editor,sample);const edit=el("button","edit-text","Bewerk tekst");edit.type="button";const global=el("button","use-global","Globale tekst");global.type="button";global.hidden=true;foot.append(edit,global);const s={card,sample,editor,edit,global,filter,statusNode:stat,coverage,status:f.system?"system":f.image?"image":"loading",token:0,local:false,alt:false,localText:null,editing:false,scale:100,shift:0,metrics:null,norm:1,effective:64};state.set(f.id,s);
 edit.addEventListener("click",()=>startEdit(f,s));global.addEventListener("click",()=>{s.localText=null;editor.value=$("copy").value;render()});sample.addEventListener("click",()=>{if($("mode").value==="text")startEdit(f,s)});sample.addEventListener("keydown",e=>{if($("mode").value==="text"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();startEdit(f,s)}});editor.addEventListener("input",()=>{s.localText=editor.value;global.hidden=false;draw(f,s,s.localText)});editor.addEventListener("blur",()=>{s.editing=false;syncEditor(f,s);draw(f,s,s.localText??$("copy").value)});editor.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();editor.blur();edit.focus()}});
 if(!f.image&&!f.system){const file=el("input");file.type="file";file.accept=".woff2,.woff,.ttf,.otf";const label=el("label",null,"Lokaal font kiezen");label.append(file);foot.append(label);file.addEventListener("change",async()=>{if(file.files[0]){try{await load(f,await file.files[0].arrayBuffer(),true)}catch(e){status(s,"error","Bestand niet leesbaar")}}});if(f.feature){const alt=el("button",null,f.feature);alt.type="button";alt.setAttribute("aria-pressed","false");alt.addEventListener("click",()=>{s.alt=!s.alt;alt.setAttribute("aria-pressed",String(s.alt));render()});foot.append(alt)}}
-foot.append(coverage);card.append(head,stage,foot);$("grid").append(card);filter.addEventListener("change",render)}
+foot.append(coverage);s.dev=makeDev(f,s);card.append(head,stage,foot,s.dev.panel);$("grid").append(card);filter.addEventListener("change",render)}
 for(const f of catalog){if(!f.image&&!f.system){const source=["woff2","woff","ttf"].map((ext)=>'url("'+cdn+f.file+'.'+ext+'") format("'+(ext==="ttf"?"truetype":ext)+'")').join(",");load(f,source)}}
 $("copy").addEventListener("input",()=>{resetLocalTexts();render()});
-for(const id of ["size","leading","tracking","cols","align","power","liga","guides","mode"])$(id).addEventListener("input",render);
+for(const id of ["size","leading","tracking","cols","align","power","liga","guides","mode","debug","normalize"])$(id).addEventListener("input",render);
 $("presets").addEventListener("click",e=>{const b=e.target.closest("[data-preset]");if(b){$("copy").value=b.dataset.preset;resetLocalTexts();$("mode").value="text";render()}});
 function showAll(checked){for(const s of state.values())s.filter.checked=checked;render()}
 $("all").onclick=()=>showAll(true);$("none").onclick=()=>showAll(false);
-$("theme").onclick=()=>{const dark=document.body.classList.toggle("dark");$("theme").textContent=dark?"Licht":"Donker";$("theme").setAttribute("aria-pressed",String(dark))};
-$("reset").onclick=()=>{for(const [id,value] of Object.entries({copy:defaultText,size:64,leading:1.25,tracking:0,cols:2,align:"left",power:2,mode:"text"}))$(id).value=value;$("liga").checked=true;$("guides").checked=false;resetLocalTexts();showAll(true)};
+$("theme").onclick=()=>{const dark=document.body.classList.toggle("dark");$("theme").textContent=dark?"Licht":"Donker";$("theme").setAttribute("aria-pressed",String(dark));render()};
+$("reset").onclick=()=>{for(const [id,value] of Object.entries({copy:defaultText,size:64,leading:1.25,tracking:0,cols:2,align:"left",power:2,mode:"text",normalize:"none"}))$(id).value=value;$("liga").checked=true;$("guides").checked=false;$("debug").checked=true;for(const s of state.values()){s.scale=100;s.shift=0;s.dev.scale.value="100";s.dev.shift.value="0"}resetLocalTexts();showAll(true)};
+
+$("export").onclick=()=>{
+ const data={version:1,baseSize:Number($("size").value),normalize:$("normalize").value,fonts:catalog.map(f=>{const s=state.get(f.id);applyCorrection(f,s);return {id:f.id,scalePercent:s.scale,baselineShiftPercent:s.shift,normalizationFactor:s.norm,effectiveSizePx:s.effective,measurements:s.metrics?.glyphs??null}})};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+"\n"],{type:"application/json"}));
+ const a=el("a");a.href=url;a.download="letterproef-correcties.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
 render();
 </script>
 </body>
