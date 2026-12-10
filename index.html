@@ -111,7 +111,7 @@ const $=id=>document.getElementById(id);
 const state=new Map();
 const metricContext=document.createElement("canvas").getContext("2d");
 const glyphProbes=["H","x","h","p","O","g"];
-const designMetrics={defont:"Nieuw generator-doel: H 700, x 500; ascender 800, descender −200. De CDN kan nog de oude build bevatten.",mmxx:"Generator: 1.000 UPM, ascent 1.000, descent 0.",distribution:"Generator: 1.000 UPM, ascent 750, descent −250.",primitives:"Generator: 1.000 UPM, ascent 700, descent −300.",ligatureluurs:"Generator: 1.000 UPM, nominale H 740, x 440."};
+const designMetrics={defont:"Nieuw generator-doel: H 700, x 500; ascender 800, descender −200. De CDN kan nog de oude build bevatten.",mmxx:"Generator: 1.000 UPM, ascent 1.000, descent 0.",distribution:"Generator: 1.000 UPM, ascent 750, descent −250.",primitives:"Generator: 1.000 UPM, ascent 700, descent −300.",ligatureluurs:"Nieuw generator-doel: 1.000 UPM, H 750 en x 500 op basis van de werkelijke inktvorm; geldt voor alle gewichten. De CDN kan nog de oude build bevatten."};
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 function hex(c){return c.codePointAt(0).toString(16).padStart(4,"0")}
 function supported(f,c){if(c==="\n"||c==="\t")return true;if(f.image)return x5Set.has(hex(c));if(!f.ranges||state.get(f.id)?.local)return true;const n=c.codePointAt(0);return f.ranges.some(([a,b])=>n>=a&&n<=b)}
