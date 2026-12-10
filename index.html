@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letterproef — Alexander Christiaan Jacob</title>
+<meta name="description" content="Interactieve vergelijking van de lettertypen en lettersystemen van Alexander Christiaan Jacob.">
+<style>
+:root{color-scheme:light;--bg:#f4f3ef;--paper:#fff;--ink:#171717;--muted:#626262;--line:#d5d4ce;--accent:#174bdb;--sample-size:64px;--leading:1.25;--tracking:0em;--cols:2;--sample-bg:#fff;--sample-ink:#111}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+body.dark{color-scheme:dark;--bg:#171717;--paper:#222;--ink:#f3f3f3;--muted:#aaa;--line:#444;--accent:#a9bcff;--sample-bg:#191919;--sample-ink:#f5f5f5}
+a{color:inherit;text-underline-offset:.2em}button,input,textarea,select{font:inherit;color:inherit}button,select{cursor:pointer}
+button,select,textarea{border:1px solid var(--line);background:var(--paper);border-radius:0;padding:.45rem .7rem}button:hover{border-color:var(--ink)}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+header,main,footer{max-width:1800px;margin:auto;padding:0 clamp(16px,4vw,64px)}
+header{display:flex;justify-content:space-between;align-items:end;gap:24px;padding-top:32px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(36px,6vw,80px);font-weight:550;letter-spacing:-.06em;line-height:1;margin:0}header p{margin:.5rem 0 0;color:var(--muted)}
+.kicker{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:650;margin-bottom:12px}
+.controls{margin:24px 0;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px}
+.controls textarea{width:100%;min-height:110px;resize:vertical;font-size:20px;display:block;margin-top:8px}
+.presets,.options{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;align-content:start}
+.settings label{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px}
+.settings input[type=range]{width:100%;accent-color:var(--accent);margin:0}
+output,.index,.status{font-variant-numeric:tabular-nums}output{color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:16px 0}
+fieldset{border:1px solid var(--line);margin:0 0 16px;padding:8px 12px;min-width:0}legend{padding:0 4px;color:var(--muted)}#filters{display:flex;flex-wrap:wrap;gap:8px 18px}
+#grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+article{background:var(--paper);min-width:0;display:flex;flex-direction:column}article[hidden]{display:none}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+h2{font-size:17px;font-weight:650;letter-spacing:-.02em;margin:0}.index,.status,.note,.coverage{font-size:12px;color:var(--muted)}.status[data-state=error]{color:#a84422}body.dark .status[data-state=error]{color:#ffb292}
+.sample{min-height:190px;padding:24px 16px;font-size:var(--sample-size);line-height:var(--leading);letter-spacing:var(--tracking);font-weight:400;font-synthesis:none;background:var(--sample-bg);color:var(--sample-ink);white-space:pre-wrap;overflow-wrap:anywhere;flex:1}
+.sample.guides{background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--sample-size)*var(--leading) - 1px),#8884 calc(var(--sample-size)*var(--leading) - 1px),#8884 calc(var(--sample-size)*var(--leading)));background-position:0 24px}
+.sample.waiting{font:14px/1.5 system-ui,sans-serif;letter-spacing:normal;color:var(--muted)}
+.missing{font:14px/1.2 system-ui,sans-serif;letter-spacing:normal;display:inline-block;border:1px dashed currentColor;color:var(--muted);padding:2px;vertical-align:middle}
+.card-foot{padding:10px 16px;border-top:1px solid var(--line);display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;min-height:55px}
+.card-foot label{font-size:12px;text-decoration:underline;cursor:pointer}.card-foot input[type=file]{position:absolute;width:1px;height:1px;opacity:0}.card-foot label:focus-within{outline:2px solid var(--accent)}
+.x5 img{height:.85em;width:.85em;object-fit:contain;vertical-align:baseline;image-rendering:pixelated;margin-right:.05em}.x5 img[hidden]{display:none}body.dark .x5 img{filter:invert(1)}
+.glyphs{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:1px;background:var(--line);padding:0;font-size:min(var(--sample-size),44px);white-space:normal}
+.glyph{background:var(--sample-bg);min-height:85px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;padding:8px 2px;text-align:center;overflow:hidden}.glyph small{font:10px/1.2 system-ui,sans-serif;color:var(--muted);letter-spacing:0}
+footer{padding-top:24px;padding-bottom:36px;color:var(--muted);font-size:12px}
+@media(max-width:780px){.controls{grid-template-columns:1fr}#grid{grid-template-columns:1fr}header{align-items:start;flex-wrap:wrap}}
+@media print{header{padding-top:0}.controls,.toolbar,fieldset,footer,.card-foot,header button{display:none}article{break-inside:avoid}#grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div><div class="kicker">Alexander Christiaan Jacob / Typografie</div><h1>Letterproef</h1><p>Dezelfde tekst, verschillende lettersystemen.</p></div><button id="theme" type="button" aria-pressed="false">Donker</button></header>
+<main>
+<section class="controls" aria-label="Letterproef instellen">
+<div><label for="copy"><strong>Proeftekst</strong></label><textarea id="copy" spellcheck="false" maxlength="4000">HAMBURGEFONTS
+0123456789</textarea><div class="presets" id="presets"><button data-preset="HAMBURGEFONTS&#10;0123456789">Hamburgefonts</button><button data-preset="ABCDEFGHIJKLMNOPQRSTUVWXYZ&#10;abcdefghijklmnopqrstuvwxyz&#10;0123456789">Alfabet</button><button data-preset="Pa’s wijze lynx bezag vroom het fikse aquaduct.">Pangram</button><button data-preset="fi fl ff ffi ij sch st sh">Ligaturen</button><button data-preset="♥❤🧡💛💚💙💜🖤🤍🤎🩷🩵🩶">Harten</button></div></div>
+<div class="settings">
+<label for="size">Corps <output id="sizeVal">64 px</output><input id="size" type="range" min="12" max="160" value="64"></label>
+<label for="leading">Interlinie <output id="leadingVal">1,25</output><input id="leading" type="range" min=".8" max="2.5" step=".05" value="1.25"></label>
+<label for="tracking">Spatiëring <output id="trackingVal">0 em</output><input id="tracking" type="range" min="-.12" max=".3" step=".01" value="0"></label>
+<label for="cols">Kolommen<select id="cols"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+<label for="align">Uitlijning<select id="align"><option value="left">Links</option><option value="center">Midden</option><option value="right">Rechts</option></select></label>
+<label for="power">×5-exponent<select id="power"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+<label><span>Ligaturen</span><input id="liga" type="checkbox" checked></label>
+<label><span>Regelraster</span><input id="guides" type="checkbox"></label>
+</div></section>
+<div class="toolbar"><div class="options" style="margin:0"><label for="mode">Weergave</label><select id="mode"><option value="text">Proeftekst</option><option value="glyphs">Tekenset</option></select><button id="reset">Herstellen</button></div><span class="note" id="summary" role="status"></span></div>
+<fieldset><legend>Lettertypen vergelijken</legend><div id="filters"></div><div class="options"><button id="all">Alle</button><button id="none">Geen</button></div></fieldset>
+<div id="grid"></div>
+<noscript>Schakel JavaScript in om de interactieve letterproef te gebruiken.</noscript>
+</main>
+<footer>Letterontwerpen: Alexander Christiaan Jacob. <a href="https://detype.nl/">detype.nl</a> · Niet-beschikbare letterbestanden worden niet stilzwijgend vervangen. Gestippelde vakjes betekenen dat een teken niet in de bekende tekenset zit. Het regelraster is een interlinieraster, geen gemeten fontbaseline. Lokaal gekozen bestanden blijven in deze browser.</footer>
+<script>
+"use strict";
+const cdn="https://hetcdn.nl/fonts/";
+const catalog=[
+{id:"defont",name:"deFont",file:"defont",repo:"https://github.com/deidee/defont",ranges:[[32,41],[43,125],[167,167],[169,169],[177,177],[198,198],[228,228],[230,230],[235,235],[239,239],[246,247],[252,252],[305,305],[338,339],[932,932],[960,960],[1025,1026],[1040,1071],[1470,1470],[1488,1514],[1523,1524],[1548,1548],[1567,1567],[1575,1583],[1585,1586],[1593,1593],[1600,1600],[1604,1608],[1610,1610],[8217,8217],[8229,8230],[8251,8252],[8383,8383],[8592,8597],[8718,8718],[8723,8724],[8756,8759],[8962,8962],[9167,9167],[9766,9766],[9768,9769],[9776,9783],[9825,9825],[9829,9829],[9856,9861],[9993,9993],[10013,10013]]},
+{id:"x5",name:"×5",repo:"https://github.com/acjbizar/x5",image:true},
+{id:"periodic",name:"Periodic Type",file:"periodictype",repo:"https://detype.nl/",tentative:true},
+{id:"mmxx",name:"mmxx",file:"mmxx",repo:"https://github.com/acjbizar/mmxx",ranges:[[32,32],[35,36],[46,46],[48,57],[65,90],[97,122],[9608,9608],[9632,9632],[9829,9829],[127799,127799]],feature:"salt"},
+{id:"unst",name:"unst",file:"unst",repo:"https://detype.nl/",tentative:true},
+{id:"distribution",name:"Distribution",file:"distribution",repo:"https://github.com/acjbizar/distribution",ranges:[[32,34],[39,39],[46,46],[48,57],[63,63],[65,69],[71,80],[82,88],[90,90],[97,105],[107,107],[109,114],[116,122],[928,928],[960,960],[8221,8222]]},
+{id:"primitives",name:"Primitives",file:"primitives",repo:"https://github.com/acjbizar/primitives",ranges:[[32,33],[44,44],[46,46],[48,59],[65,90],[97,122]],feature:"ss01"},
+{id:"ligatureluurs",name:"Ligatureluurs",file:"ligatureluurs",repo:"https://github.com/acjbizar/ligatureluurs",ranges:[[32,34],[39,41],[44,59],[63,63],[65,93],[97,122],[8211,8212],[8216,8217],[8220,8221],[8230,8230]]},
+{id:"mimesia",name:"Mimesia",file:"mimesia",repo:"https://detype.nl/",tentative:true,sample:"♥❤🧡💛💚💙💜🖤🤍🤎🩷🩵🩶"}
+];
+const x5Set=new Set("0020 0021 0022 0023 0024 0025 0027 0028 0029 002b 002c 002d 002e 002f 0030 0031 0032 0033 0034 0035 0036 0037 0038 0039 003a 003b 003c 003d 003e 003f 0040 0041 0042 0043 0044 0045 0046 0047 0048 0049 004a 004b 004c 004d 004e 004f 0050 0051 0052 0053 0054 0055 0056 0057 0058 0059 005a 005b 005c 005d 005e 005f 007b 007c 007d 007e 00b0 00b1 00b7 00f7 130d1 2021 2026 20bf 221e 2234 2235 22ee 2302 23cf 23f8 23fb 24a3 25a0 25a1 25ac 25ad 25ae 25af 25b2 25b3 25b4 25b6 25b7 25bc 25bd 25c0 25c1 25c6 25c7 25e2 25e3 25e4 25e5 25eb 25f0 25f1 25f2 25f3 25fb 2609 2630 2631 2632 2633 2634 2635 2636 2637 2661 2665 271d".split(" "));
+const $=id=>document.getElementById(id);
+const state=new Map();
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+function hex(c){return c.codePointAt(0).toString(16).padStart(4,"0")}
+function supported(f,c){if(c==="\n"||c==="\t")return true;if(f.image)return x5Set.has(hex(c));if(!f.ranges||state.get(f.id)?.local)return true;const n=c.codePointAt(0);return f.ranges.some(([a,b])=>n>=a&&n<=b)}
+function missing(c){const n=el("span","missing",c===" "?"SP":c);n.title="Ontbrekend teken U+"+hex(c).toUpperCase();return n}
+function x5Glyph(c){if(c===" "||c==="\n"||c==="\t")return document.createTextNode(c);if(!supported(catalog[1],c))return missing(c);const n=el("img");n.alt=c;n.decoding="async";n.src="https://raw.githubusercontent.com/acjbizar/x5/main/dist/x5-n"+$("power").value+"-u"+hex(c)+"-t.svg";n.onerror=()=>{n.replaceWith(missing(c))};return n}
+function draw(f,s,text){const out=s.sample;out.replaceChildren();out.className="sample"+(f.image?" x5":"")+($("guides").checked?" guides":"");out.style.textAlign=$("align").value;out.style.fontVariantLigatures=$("liga").checked?"common-ligatures contextual":"none";out.style.fontFeatureSettings=s.alt&&f.feature?'"'+f.feature+'" 1':"normal";
+if(!f.image&&s.status!=="loaded"){out.classList.add("waiting");out.textContent=s.status==="loading"?"Letterbestand laden…":"Geen bruikbaar letterbestand geladen. Kies hieronder een lokaal fontbestand.";s.coverage.textContent="";return}
+out.style.fontFamily=f.image?"system-ui":'"'+s.family+'"';
+if($("mode").value==="glyphs"){out.classList.add("glyphs");let chars=f.image?[...x5Set].map(h=>String.fromCodePoint(parseInt(h,16))):f.ranges&&!s.local?f.ranges.flatMap(([a,b])=>Array.from({length:b-a+1},(_,i)=>String.fromCodePoint(a+i))):[...new Set(f.sample||"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789")];for(const c of chars){const cell=el("div","glyph");cell.append(f.image?x5Glyph(c):document.createTextNode(c),el("small",null,"U+"+hex(c).toUpperCase()));out.append(cell)}s.coverage.textContent=chars.length+" tekens"+(!f.image&&(!f.ranges||s.local)?" (proefset)":"");return}
+let chunk="",absent=new Set();const flush=()=>{if(chunk){out.append(document.createTextNode(chunk));chunk=""}};
+for(const c of text){if(!supported(f,c)){flush();out.append(missing(c));absent.add(c)}else if(f.image){flush();out.append(x5Glyph(c))}else chunk+=c}flush();
+s.coverage.textContent=absent.size?absent.size+" ontbrekende tekens volgens de tekenset":(!f.image&&(!f.ranges||s.local)?"Tekendekking niet gecontroleerd; browserfallback mogelijk":"Alle ingevoerde tekens in de bekende tekenset");
+}
+function render(){const root=document.documentElement;root.style.setProperty("--sample-size",$("size").value+"px");root.style.setProperty("--leading",$("leading").value);root.style.setProperty("--tracking",$("tracking").value+"em");root.style.setProperty("--cols",$("cols").value);for(const id of ["size","leading","tracking"]){$(id+"Val").textContent=Number($(id).value).toLocaleString("nl-NL")+(id==="size"?" px":id==="tracking"?" em":"")}let count=0;for(const f of catalog){const s=state.get(f.id);s.card.hidden=!s.filter.checked;if(!s.card.hidden){count++;draw(f,s,$("copy").value)}}$("summary").textContent=count+" van "+catalog.length+" lettersystemen · "+[...state.values()].filter(s=>s.status==="loaded").length+" web-/lokale fonts geladen"}
+function status(s,value,label){s.status=value;s.statusNode.dataset.state=value;s.statusNode.textContent=label;render()}
+async function load(f,source,local=false){const s=state.get(f.id);const token=++s.token;status(s,"loading","Laden…");try{const family="Letterproef-"+f.id+"-"+token;const face=new FontFace(family,source);await face.load();if(token!==s.token)return;if(s.face)document.fonts.delete(s.face);document.fonts.add(face);s.face=face;s.family=family;s.local=local;status(s,"loaded",local?"Lokaal bestand":f.tentative?"CDN geladen · naam niet geverifieerd":"Webfont geladen")}catch(e){if(token!==s.token)return;status(s,"error",f.tentative&&!local?"Bron nog niet bevestigd":"Laden mislukt")}}
+for(const [i,f] of catalog.entries()){const filter=el("input");filter.type="checkbox";filter.checked=true;filter.id="show-"+f.id;const fl=el("label");fl.append(filter,document.createTextNode(" "+f.name));$("filters").append(fl);
+const card=el("article");const head=el("div","card-head");const name=el("h2",null,f.name);const index=el("span","index",String(i+1).padStart(2,"0"));head.append(name,index);const sample=el("div","sample");sample.setAttribute("aria-label","Proef in "+f.name);const foot=el("div","card-foot");const stat=el("span","status",f.image?"Originele SVG-tekens":"Nog niet geladen");const link=el("a","note","Bron");link.href=f.repo;link.target="_blank";link.rel="noopener noreferrer";const coverage=el("span","coverage");foot.append(stat,link);const s={card,sample,filter,statusNode:stat,coverage,status:f.image?"image":"loading",token:0,local:false,alt:false};state.set(f.id,s);
+if(!f.image){const file=el("input");file.type="file";file.accept=".woff2,.woff,.ttf,.otf";const label=el("label",null,"Lokaal font kiezen");label.append(file);foot.append(label);file.addEventListener("change",async()=>{if(file.files[0]){try{await load(f,await file.files[0].arrayBuffer(),true)}catch(e){status(s,"error","Bestand niet leesbaar")}}});if(f.feature){const alt=el("button",null,f.feature);alt.type="button";alt.setAttribute("aria-pressed","false");alt.addEventListener("click",()=>{s.alt=!s.alt;alt.setAttribute("aria-pressed",String(s.alt));render()});foot.append(alt)}}
+foot.append(coverage);card.append(head,sample,foot);$("grid").append(card);filter.addEventListener("change",render)}
+for(const f of catalog){if(!f.image){const source=["woff2","woff","ttf"].map((ext)=>'url("'+cdn+f.file+'.'+ext+'") format("'+(ext==="ttf"?"truetype":ext)+'")').join(",");load(f,source)}}
+for(const id of ["copy","size","leading","tracking","cols","align","power","liga","guides","mode"])$(id).addEventListener("input",render);
+$("presets").addEventListener("click",e=>{const b=e.target.closest("[data-preset]");if(b){$("copy").value=b.dataset.preset;$("mode").value="text";render()}});
+function showAll(checked){for(const s of state.values())s.filter.checked=checked;render()}
+$("all").onclick=()=>showAll(true);$("none").onclick=()=>showAll(false);
+$("theme").onclick=()=>{const dark=document.body.classList.toggle("dark");$("theme").textContent=dark?"Licht":"Donker";$("theme").setAttribute("aria-pressed",String(dark))};
+$("reset").onclick=()=>{for(const [id,value] of Object.entries({copy:"HAMBURGEFONTS\n0123456789",size:64,leading:1.25,tracking:0,cols:2,align:"left",power:1,mode:"text"}))$(id).value=value;$("liga").checked=true;$("guides").checked=false;showAll(true)};
+render();
+</script>
+</body>
+</html>
